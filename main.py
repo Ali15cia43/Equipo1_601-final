@@ -1,23 +1,19 @@
+import sys
 import os
-import json
-from ui import setup
-from ui import login
 
-# Ruta del archivo de usuarios
-USERS_FILE = "data/users.json"
+# Agregar la raíz del proyecto al PATH
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+
+from db.database import initialize_database, get_admin_user
+from ui.login_window import show_create_admin_window, show_login_window
 
 def main():
-    # Verificar si existe al menos un administrador
-    if not os.path.exists(USERS_FILE) or not has_admin():
-        setup.run_initial_setup()
+    initialize_database()
+    admin = get_admin_user()
+    if admin:
+        show_login_window()
     else:
-        login.run_login()
-
-def has_admin():
-    """Verifica si existe al menos un administrador en el sistema."""
-    with open(USERS_FILE, "r") as f:
-        users = json.load(f)
-        return any(user["role"] == "admin" for user in users)
+        show_create_admin_window()
 
 if __name__ == "__main__":
     main()
